@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>出差宝</title>
+<style>
+:root{--bg:#fff;--sf:#f7f7f7;--bd:#e5e5e5;--t1:#1a1a1a;--t2:#525252;--t3:#a3a3a3;--ac:#2563eb;--acb:#eff6ff;--red:#dc2626;--rb:#fef2f2;--grn:#16a34a;--gb:#f0fdf4;--orn:#ea580c;--ob:#fff7ed;--pur:#7c3aed;--pb:#f5f3ff;--r:8px;--f:-apple-system,BlinkMacSystemFont,'Inter','PingFang SC','Microsoft YaHei',sans-serif;--m:'SF Mono','Fira Code',monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--f);background:var(--sf);color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:13px;line-height:1.5}
+.top{background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 16px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between}
+.top h1{font-size:14px;font-weight:600;letter-spacing:-.3px}
+.top-r{display:flex;gap:6px;align-items:center}
+.lang-btn{padding:3px 8px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);font-size:11px;cursor:pointer;font-family:var(--m);color:var(--t2)}
+.tabs{background:var(--bg);border-bottom:1px solid var(--bd);display:flex;padding:0 16px}
+.tab{padding:9px 14px;font-size:12px;font-weight:500;color:var(--t3);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+.page{display:none;padding:16px;max-width:860px;margin:0 auto}.page.on{display:block}
+.btn{padding:5px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:11px;font-weight:500;font-family:var(--f);display:inline-flex;align-items:center;gap:4px;color:var(--t1);transition:all .1s}
+.btn:hover{background:var(--sf)}.btn:active{transform:scale(.97)}
+.btn-p{background:var(--ac);color:#fff;border-color:var(--ac)}.btn-p:hover{background:#1d4ed8}
+.btn-sm{padding:3px 8px;font-size:10px}.btn-gh{border-color:transparent;background:none;color:var(--t3)}
+.card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card-t{font-size:11px;font-weight:600;color:var(--t3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.inp{padding:6px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;font-family:var(--f);color:var(--t1);background:var(--bg);width:100%}
+.inp:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.sel{padding:6px 10px;border:1px solid var(--bd);border-radius:6px;font-size:13px;font-family:var(--f);color:var(--t1);background:var(--bg)}
+.fr{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
+.fr .inp,.fr .sel{flex:1;min-width:70px}
+.fl{font-size:10px;font-weight:600;color:var(--t3);margin-bottom:3px;letter-spacing:.2px}
+.badge{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px}
+.b-trans{background:var(--ob);color:var(--orn)}.b-hotel{background:var(--pb);color:var(--pur)}
+.b-meal{background:var(--gb);color:var(--grn)}.b-work{background:var(--acb);color:var(--ac)}.b-other{background:var(--sf);color:var(--t3)}
+
+/* Paste */
+.paste-zone{border:2px dashed var(--bd);border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:10px}
+.paste-zone:hover{border-color:var(--ac);background:var(--acb)}
+.paste-zone p{font-size:12px;color:var(--t3)}
+.paste-zone .hint{font-size:11px;margin-top:3px}
+
+/* Schedule */
+.day-block{margin-bottom:16px}
+.day-head{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.day-title{font-size:14px;font-weight:700;flex:1}
+.sch-row{display:grid;grid-template-columns:85px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--sf);align-items:flex-start;font-size:12px;cursor:pointer}
+.sch-row:hover{background:var(--sf);border-radius:4px}
+.sch-time{font-family:var(--m);font-size:11px;color:var(--t3);padding-top:2px;white-space:nowrap}
+.sch-body{min-width:0}
+.sch-name{font-weight:600}
+.sch-route{font-size:11px;color:var(--orn);margin-top:1px}
+.sch-detail{font-size:10px;color:var(--t3);margin-top:1px}
+.sch-acts{display:flex;gap:3px;flex-shrink:0;align-items:flex-start}
+
+/* Collab guide */
+.guide-box{background:var(--acb);border:1px solid #bfdbfe;border-radius:var(--r);padding:12px;margin-bottom:10px}
+.guide-box .g-title{font-size:12px;font-weight:700;color:var(--ac);margin-bottom:6px}
+.guide-box .g-step{display:flex;gap:8px;margin-bottom:6px;font-size:11px;color:var(--t2)}
+.guide-box .g-num{width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+
+/* Loc collapse */
+.loc-section{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.loc-toggle{padding:8px 12px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;font-weight:500;color:var(--t2)}
+.loc-toggle:hover{background:var(--sf)}
+.loc-body{padding:0 12px 10px;display:none}
+.loc-body.show{display:block}
+.loc-item{display:flex;align-items:flex-start;gap:6px;padding:6px 0;border-bottom:1px solid var(--sf);font-size:12px}
+.loc-item:last-child{border-bottom:none}
+.loc-dot{width:5px;height:5px;border-radius:50%;background:var(--ac);flex-shrink:0;margin-top:5px}
+.loc-name{font-weight:600;flex:1}.loc-addr{color:var(--t3);font-size:11px}
+
+/* Report */
+.report{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:16px;max-height:65vh;overflow:auto;font-size:12px;line-height:1.8}
+.report table{width:100%;border-collapse:collapse;font-size:11px}
+.report td,.report th{padding:4px 8px;border:1px solid var(--bd);vertical-align:top;text-align:left}
+.report th{background:var(--acb);color:var(--ac);font-weight:600;font-size:10px;white-space:nowrap}
+
+/* Collab & Expense */
+.share-code{font-family:var(--m);font-size:10px;word-break:break-all;background:var(--sf);padding:8px;border-radius:6px;border:1px solid var(--bd);margin:6px 0;color:var(--t2);line-height:1.5}
+.mbr-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--sf);font-size:12px}
+.mbr-av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.log-item{padding:4px 0;border-bottom:1px solid var(--sf);font-size:11px;color:var(--t3)}.log-item b{color:var(--t2);font-weight:500}
+.exp-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--sf);font-size:12px;cursor:pointer}
+.exp-row:hover{background:var(--sf);border-radius:4px}
+.exp-dot{width:6px;height:6px;border-radius:2px;flex-shrink:0}
+.exp-name{flex:1}.exp-amt{font-family:var(--m);font-weight:600;font-size:12px}.exp-amt.hid{color:var(--t3)}
+.exp-total{font-size:13px;font-weight:700;padding:10px 0 4px;border-top:2px solid var(--t1);margin-top:6px}
+.cat-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cat-s{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2)}
+.cat-s .amt{font-family:var(--m);font-weight:600;color:var(--t1)}
+
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:200;padding:12px}
+.modal-bg.on{display:flex}
+.modal{background:var(--bg);border-radius:var(--r);padding:16px;width:100%;max-width:400px;box-shadow:0 16px 40px rgba(0,0,0,.12)}
+.modal h3{font-size:13px;font-weight:600;margin-bottom:10px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--t1);color:var(--bg);padding:6px 16px;border-radius:6px;font-size:11px;z-index:300;transition:transform .2s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:768px){.inp,.sel,.fr .inp,.fr .sel{font-size:16px;min-height:36px}.sch-row{grid-template-columns:70px 1fr auto}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>💼 出差宝</h1>
+  <div class="top-r">
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+    <button class="btn btn-sm" onclick="saveAll()" data-t="save">Save</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-p="board" data-t="tab_board">Board</button>
+  <button class="tab" data-p="collab" data-t="tab_collab">Collab</button>
+  <button class="tab" data-p="expense" data-t="tab_expense">Expense</button>
+</div>
+
+<!-- ===== Board ===== -->
+<div class="page on" id="p-board">
+
+  <!-- Paste Zone -->
+  <div class="paste-zone" onclick="showPaste()">
+    <p data-t="paste_title">📋 粘贴日程文字，自动识别</p>
+    <p class="hint" data-t="paste_hint">支持格式：21日 7:56--10:45 前往南宁 广州南站→南宁东站 高铁 3小时</p>
+  </div>
+  <div id="pasteArea" style="display:none;margin-bottom:10px">
+    <textarea class="inp" id="pasteInput" style="min-height:100px;resize:vertical" data-t-ph="paste_ph" placeholder="粘贴日程内容..."></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <button class="btn btn-p btn-sm" onclick="parsePaste()" data-t="parse_btn">识别添加</button>
+      <button class="btn btn-gh btn-sm" onclick="hidePaste()" data-t="cancel">取消</button>
+    </div>
+  </div>
+
+  <!-- Locations (collapsible) -->
+  <div class="loc-section">
+    <div class="loc-toggle" onclick="toggleLocs()">📍 <span data-t="locations">地点</span> <span id="locCnt">0</span> <span id="locArrow">▸</span></div>
+    <div class="loc-body" id="locBody">
+      <div class="fr" style="margin-top:6px"><input class="inp" id="locName" data-t-ph="loc_name_ph" placeholder="地点名称" style="flex:1"><input class="inp" id="locAddr" data-t-ph="loc_addr_ph" placeholder="地址" style="flex:1.5"><button class="btn btn-p btn-sm" onclick="addLoc()">+</button></div>
+      <div id="locList"></div>
+    </div>
+  </div>
+
+  <!-- Schedule actions -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div style="display:flex;gap:5px">
+      <button class="btn btn-sm" onclick="addItem()" data-t="add_item">+ 事项</button>
+      <button class="btn btn-sm" onclick="addTrans()" data-t="add_transit">+ 交通</button>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button class="btn btn-p btn-sm" onclick="addDay()" data-t="add_day">+ 天</button>
+      <button class="btn btn-sm" onclick="genRpt()" data-t="report">📄 报告</button>
+    </div>
+  </div>
+
+  <div id="schContent"></div>
+</div>
+
+<!-- ===== Collab ===== -->
+<div class="page" id="p-collab">
+  <!-- Guide box -->
+  <div class="guide-box">
+    <div class="g-title" data-t="guide_title">📌 如何协作？</div>
+    <div class="g-step"><span class="g-num">1</span><span data-t="guide_s1">在下方点「导出码」，生成行程分享码</span></div>
+    <div class="g-step"><span class="g-num">2</span><span data-t="guide_s2">把码发给同事（微信/邮件均可）</span></div>
+    <div class="g-step"><span class="g-num">3</span><span data-t="guide_s3">同事点「导入码」粘贴，即可看到你的行程并添加自己的部分</span></div>
+    <div class="g-step"><span class="g-num">4</span><span data-t="guide_s4">同事再导出新码发回，你导入后合并，反复接力即可</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t" data-t="share">分享</div>
+    <p style="font-size:11px;color:var(--t3);margin-bottom:8px" data-t="share_desc">导出行程码，同事导入后接力填写，无需同时在线</p>
+    <div style="display:flex;gap:5px"><button class="btn btn-p btn-sm" onclick="expCode()" data-t="export_code">导出码</button><button class="btn btn-sm" onclick="impCode()" data-t="import_code">导入码</button></div>
+    <div id="codeOut" style="display:none;margin-top:8px"><div class="share-code" id="codeDisp"></div><button class="btn btn-sm" onclick="copyCode()" data-t="copy">复制</button></div>
+  </div>
+  <div class="card">
+    <div class="card-t" data-t="members">成员</div>
+    <div class="fr" style="margin-bottom:8px"><input class="inp" id="mbrName" data-t-ph="mbr_name_ph" placeholder="姓名" style="max-width:120px"><select class="sel" id="mbrRole"><option value="交通" data-t-opt="role_transport">交通</option><option value="住宿" data-t-opt="role_hotel">住宿</option><option value="会议" data-t-opt="role_meeting">会议</option><option value="费用" data-t-opt="role_expense">费用</option></select><button class="btn btn-sm" onclick="addMbr()" data-t="join">加入</button></div>
+    <div id="mbrList"></div>
+  </div>
+  <div class="card">
+    <div class="card-t" data-t="activity">动态</div>
+    <div id="logList"></div>
+  </div>
+</div>
+
+<!-- ===== Expense ===== -->
+<div class="page" id="p-expense">
+  <div class="card">
+    <div class="card-t" data-t="add_expense">添加费用</div>
+    <div class="fr"><input class="inp" id="expN" data-t-ph="exp_desc_ph" placeholder="描述" style="flex:2"><input class="inp" id="expA" data-t-ph="exp_amt_ph" placeholder="金额" type="number" style="max-width:80px"><select class="sel" id="expC"><option value="transport" data-t-opt="cat_transport">交通</option><option value="hotel" data-t-opt="cat_hotel">住宿</option><option value="meal" data-t-opt="cat_meal">餐饮</option><option value="other" data-t-opt="cat_other">其他</option></select><button class="btn btn-p btn-sm" onclick="addExp()" data-t="add">添加</button></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <div class="cat-sum" id="catSum"></div>
+    <label style="font-size:10px;color:var(--t3);display:flex;align-items:center;gap:3px"><input type="checkbox" id="hideAmt" onchange="rExp()"> <span data-t="hide_amounts">隐藏金额</span></label>
+  </div>
+  <div id="expList"></div><div id="expTotal"></div>
+  <div style="margin-top:10px"><button class="btn btn-sm" onclick="expRpt()" data-t="export_report">导出报告</button></div>
+</div>
+
+<!-- Item Modal -->
+<div class="modal-bg" id="itemModal">
+  <div class="modal">
+    <h3 id="itemMT" data-t="add_item">添加事项</h3>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="time_range">时间段</div><input class="inp" id="mTR" placeholder="14:00--18:00"></div><div style="flex:1"><div class="fl" data-t="or_time">或时间点</div><input class="inp" id="mTP" placeholder="18:30"></div></div>
+    <div class="fr"><div style="flex:2"><div class="fl" data-t="content">内容</div><input class="inp" id="mCont" data-t-ph="content_ph" placeholder="内容"></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="location">地点</div><select class="sel" id="mLoc" style="width:100%"><option value="">-</option></select></div><div style="flex:1"><div class="fl" data-t="type">类型</div><select class="sel" id="mType" style="width:100%"><option value="work" data-t-opt="type_work">工作</option><option value="meal" data-t-opt="type_meal">用餐</option><option value="hotel" data-t-opt="type_hotel">住宿</option><option value="other" data-t-opt="type_other">其他</option></select></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="note">备注</div><input class="inp" id="mNote" data-t-ph="note_ph" placeholder="备注"></div></div>
+    <div style="display:flex;gap:5px;margin-top:8px;justify-content:flex-end"><button class="btn btn-sm" onclick="closeItem()" data-t="cancel">取消</button><button class="btn btn-p btn-sm" onclick="saveItem()" data-t="save">保存</button></div>
+  </div>
+</div>
+
+<!-- Transit Modal -->
+<div class="modal-bg" id="transModal">
+  <div class="modal">
+    <h3 id="transMT" data-t="add_transit">添加交通</h3>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="time_range">时间段</div><input class="inp" id="tTR" placeholder="7:56--10:45"></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="from">出发</div><select class="sel" id="tFrom" style="width:100%"><option value="">-</option></select></div><div style="flex:1"><div class="fl" data-t="to">到达</div><select class="sel" id="tTo" style="width:100%"><option value="">-</option></select></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="mode">方式</div><select class="sel" id="tMode" style="width:100%"><option value="高铁" data-t-opt="mode_hsr">高铁</option><option value="飞机" data-t-opt="mode_plane">飞机</option><option value="打车" data-t-opt="mode_taxi">打车</option><option value="步行" data-t-opt="mode_walk">步行</option><option value="公交" data-t-opt="mode_bus">公交</option><option value="自驾" data-t-opt="mode_drive">自驾</option></select></div><div style="flex:1"><div class="fl" data-t="duration">用时</div><input class="inp" id="tDur" placeholder="3小时"></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="train_no">车次/航班号</div><input class="inp" id="tNote" data-t-ph="train_no_ph" placeholder="车次/航班号"></div></div>
+    <div style="display:flex;gap:5px;margin-top:8px;justify-content:flex-end"><button class="btn btn-sm" onclick="closeTrans()" data-t="cancel">取消</button><button class="btn btn-p btn-sm" onclick="saveTrans()" data-t="save">保存</button></div>
+  </div>
+</div>
+
+<!-- Expense Edit Modal -->
+<div class="modal-bg" id="expModal">
+  <div class="modal">
+    <h3 data-t="edit_expense">编辑费用</h3>
+    <div class="fr"><div style="flex:2"><div class="fl" data-t="content">内容</div><input class="inp" id="eCont"></div><div style="max-width:80px"><div class="fl" data-t="amount">金额</div><input class="inp" id="eAmt" type="number"></div></div>
+    <div class="fr"><div style="flex:1"><div class="fl" data-t="category">分类</div><select class="sel" id="eCat" style="width:100%"><option value="transport" data-t-opt="cat_transport">交通</option><option value="hotel" data-t-opt="cat_hotel">住宿</option><option value="meal" data-t-opt="cat_meal">餐饮</option><option value="other" data-t-opt="cat_other">其他</option></select></div></div>
+    <div style="display:flex;gap:5px;margin-top:8px;justify-content:flex-end"><button class="btn btn-sm" onclick="closeExpM()" data-t="cancel">取消</button><button class="btn btn-p btn-sm" onclick="saveExpM()" data-t="save">保存</button></div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-bg" id="importModal">
+  <div class="modal">
+    <h3 data-t="import_code">导入码</h3>
+    <textarea class="inp" id="impInput" style="min-height:80px;resize:vertical" data-t-ph="import_ph" placeholder="粘贴分享码..."></textarea>
+    <div style="display:flex;gap:5px;margin-top:8px;justify-content:flex-end"><button class="btn btn-sm" onclick="document.getElementById('importModal').classList.remove('on')" data-t="cancel">取消</button><button class="btn btn-p btn-sm" onclick="doImp()" data-t="import_btn">导入</button></div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-bg" id="rptModal">
+  <div class="modal" style="max-width:700px">
+    <h3 style="display:flex;justify-content:space-between;align-items:center"><span data-t="itinerary">行程表</span> <div style="display:flex;gap:4px"><button class="btn btn-sm" onclick="dlRptTxt()">TXT</button><button class="btn btn-sm" onclick="dlRptHTML()">HTML</button><button class="btn btn-gh btn-sm" onclick="document.getElementById('rptModal').classList.remove('on')">✕</button></div></h3>
+    <label style="font-size:10px;color:var(--t3);display:flex;align-items:center;gap:3px;margin-bottom:6px"><input type="checkbox" id="rptDetail" onchange="genRpt()"> <span data-t="show_details">显示详情</span></label>
+    <div class="report" id="rptOut"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var D={loc:[],days:[{id:1,title:'Day 1',items:[]}],mbr:[],logs:[],exp:[],nid:2};
+var lang='zh';
+// Edit state
+var editState={type:'',di:-1,idx:-1};
+// Expense edit state
+var expEditIdx=-1;
+
+// ===== i18n =====
+var T={
+  zh:{
+    tab_board:'看板',tab_collab:'协作',tab_expense:'费用',
+    save:'保存',cancel:'取消',
+    paste_title:'📋 粘贴日程文字，自动识别',paste_hint:'支持格式：21日 7:56--10:45 前往南宁 广州南站→南宁东站 高铁 3小时',paste_ph:'粘贴日程内容...',parse_btn:'识别添加',
+    locations:'地点',loc_name_ph:'地点名称',loc_addr_ph:'地址',
+    add_item:'+ 事项',add_transit:'+ 交通',add_day:'+ 天',report:'📄 报告',
+    guide_title:'📌 如何协作？',guide_s1:'在下方点「导出码」，生成行程分享码',guide_s2:'把码发给同事（微信/邮件均可）',guide_s3:'同事点「导入码」粘贴，即可看到你的行程并添加自己的部分',guide_s4:'同事再导出新码发回，你导入后合并，反复接力即可',
+    share:'分享',share_desc:'导出行程码，同事导入后接力填写，无需同时在线',export_code:'导出码',import_code:'导入码',copy:'复制',
+    members:'成员',mbr_name_ph:'姓名',join:'加入',
+    activity:'动态',
+    add_expense:'添加费用',exp_desc_ph:'描述',exp_amt_ph:'金额',add:'添加',hide_amounts:'隐藏金额',export_report:'导出报告',
+    edit_expense:'编辑费用',content:'内容',amount:'金额',category:'分类',
+    time_range:'时间段',or_time:'或时间点',location:'地点',type:'类型',note:'备注',note_ph:'备注',content_ph:'内容',
+    from:'出发',to:'到达',mode:'方式',duration:'用时',train_no:'车次/航班号',train_no_ph:'车次/航班号',
+    show_details:'显示详情',itinerary:'行程表',import_btn:'导入',import_ph:'粘贴分享码...',
+    edit_item:'编辑事项',edit_transit:'编辑交通',
+    // Select options
+    role_transport:'交通',role_hotel:'住宿',role_meeting:'会议',role_expense:'费用',
+    type_work:'工作',type_meal:'用餐',type_hotel:'住宿',type_other:'其他',
+    cat_transport:'交通',cat_hotel:'住宿',cat_meal:'餐饮',cat_other:'其他',
+    mode_hsr:'高铁',mode_plane:'飞机',mode_taxi:'打车',mode_walk:'步行',mode_bus:'公交',mode_drive:'自驾',
+    // Schedule badges
+    badge_transport:'交通',badge_work:'工作',badge_meal:'用餐',badge_hotel:'住宿',badge_other:'其他',
+    // Report headers
+    rpt_date:'日期',rpt_time:'时间',rpt_content:'内容',rpt_route:'行程',rpt_mode:'交通方式',rpt_duration:'用时',
+    // Dynamic text
+    no_schedule:'暂无日程 — 粘贴或添加事项',no_locations:'暂无地点',no_members:'暂无成员',no_activity:'暂无动态',no_expenses:'暂无费用',
+    day_title_prompt:'日程标题',add_to_day:'添加到哪天？\n',content_required:'请输入内容',name_required:'请输入名称',exists:'已存在',
+    removed:'已删除',added:'已添加',saved:'已保存',loaded:'已加载',no_data:'无数据',load_fail:'加载失败',invalid_code:'无效码',copied:'已复制',failed:'失败',
+    total:'合计',hide:'***'
+  },
+  en:{
+    tab_board:'Board',tab_collab:'Collab',tab_expense:'Expense',
+    save:'Save',cancel:'Cancel',
+    paste_title:'📋 Paste schedule text — auto-recognize',paste_hint:'Format: 21st 7:56--10:45 To Nanning Guangzhou South→Nanning East HSR 3h',paste_ph:'Paste schedule content...',parse_btn:'Parse & Add',
+    locations:'Locations',loc_name_ph:'Location name',loc_addr_ph:'Address',
+    add_item:'+ Item',add_transit:'+ Transit',add_day:'+ Day',report:'📄 Report',
+    guide_title:'📌 How to collaborate?',guide_s1:'Click "Export Code" below to generate a trip share code',guide_s2:'Send the code to your colleague (WeChat/Email)',guide_s3:'Colleague clicks "Import Code", pastes it, and can view your trip & add their own',guide_s4:'Colleague exports a new code and sends it back — import to merge, repeat as needed',
+    share:'Share',share_desc:'Export trip code, colleagues import and add their parts — no need to be online simultaneously',export_code:'Export Code',import_code:'Import Code',copy:'Copy',
+    members:'Members',mbr_name_ph:'Name',join:'Join',
+    activity:'Activity',
+    add_expense:'Add Expense',exp_desc_ph:'Description',exp_amt_ph:'Amount',add:'Add',hide_amounts:'Hide amounts',export_report:'Export Report',
+    edit_expense:'Edit Expense',content:'Content',amount:'Amount',category:'Category',
+    time_range:'Time range',or_time:'Or time point',location:'Location',type:'Type',note:'Note',note_ph:'Note',content_ph:'Content',
+    from:'From',to:'To',mode:'Mode',duration:'Duration',train_no:'Train/Flight No.',train_no_ph:'Train/Flight No.',
+    show_details:'Show details',itinerary:'Itinerary',import_btn:'Import',import_ph:'Paste share code...',
+    edit_item:'Edit Item',edit_transit:'Edit Transit',
+    role_transport:'Transport',role_hotel:'Hotel',role_meeting:'Meeting',role_expense:'Expense',
+    type_work:'Work',type_meal:'Meal',type_hotel:'Hotel',type_other:'Other',
+    cat_transport:'Transport',cat_hotel:'Hotel',cat_meal:'Meal',cat_other:'Other',
+    mode_hsr:'HSR',mode_plane:'Flight',mode_taxi:'Taxi',mode_walk:'Walk',mode_bus:'Bus',mode_drive:'Drive',
+    badge_transport:'Transit',badge_work:'Work',badge_meal:'Meal',badge_hotel:'Hotel',badge_other:'Other',
+    rpt_date:'Date',rpt_time:'Time',rpt_content:'Content',rpt_route:'Route',rpt_mode:'Transport',rpt_duration:'Duration',
+    no_schedule:'No schedule — paste or add items',no_locations:'No locations',no_members:'No members',no_activity:'No activity',no_expenses:'No expenses',
+    day_title_prompt:'Day title',add_to_day:'Add to day?\n',content_required:'Content required',name_required:'Name required',exists:'Already exists',
+    removed:'Removed',added:'Added',saved:'Saved',loaded:'Loaded',no_data:'No data',load_fail:'Load failed',invalid_code:'Invalid code',copied:'Copied',failed:'Failed',
+    total:'Total',hide:'***'
+  }
+};
+function t(k){return T[lang][k]||T.zh[k]||k}
+
+function applyLang(){
+  document.querySelectorAll('[data-t]').forEach(function(el){
+    var k=el.getAttribute('data-t');
+    if(T[lang][k])el.textContent=T[lang][k];
+  });
+  document.querySelectorAll('[data-t-ph]').forEach(function(el){
+    var k=el.getAttribute('data-t-ph');
+    if(T[lang][k])el.placeholder=T[lang][k];
+  });
+  document.querySelectorAll('[data-t-opt]').forEach(function(el){
+    var k=el.getAttribute('data-t-opt');
+    if(T[lang][k])el.textContent=T[lang][k];
+  });
+  document.getElementById('langBtn').textContent=lang==='zh'?'EN':'中';
+  // Re-render dynamic content
+  rLoc();rSch();rMbr();rLogs();rExp();
+}
+
+function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang()}
+
+function gid(){return D.nid++}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1500)}
+function sv(){try{localStorage.setItem('btrip3',JSON.stringify(D))}catch(e){}}
+function alog(w,a){var n=new Date();D.logs.unshift({w:w,a:a,t:(n.getMonth()+1)+'/'+n.getDate()+' '+n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')});if(D.logs.length>30)D.logs.length=30}
+
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');document.getElementById('p-'+b.dataset.p).classList.add('on');
+})});
+
+// ===== Paste & Parse =====
+function showPaste(){document.getElementById('pasteArea').style.display='block';document.getElementById('pasteInput').focus();document.querySelector('.paste-zone').style.display='none'}
+function hidePaste(){document.getElementById('pasteArea').style.display='none';document.querySelector('.paste-zone').style.display=''}
+
+function parsePaste(){
+  var text=document.getElementById('pasteInput').value.trim();if(!text){toast(t('content_required'));return}
+  var lines=text.split('\n');var added=0;var curDay=0;
+  if(!D.days.length)D.days.push({id:gid(),title:'Day 1',items:[]});
+
+  lines.forEach(function(raw){
+    var line=raw.trim();if(!line)return;
+
+    // Detect date like "21日" or "6月15日"
+    var dateM=line.match(/(\d{1,2})日/);
+    if(dateM){
+      var dayNum=parseInt(dateM[1]);
+      var found=D.days.findIndex(function(d){return d.title.indexOf(dayNum+'日')>=0||d.title.indexOf('Day')>=0&&d.title.indexOf(dayNum)>=0});
+      if(found>=0){curDay=found}
+      else{
+        D.days.push({id:gid(),title:dayNum+'日',items:[]});
+        curDay=D.days.length-1;
+      }
+      line=line.replace(dateM[0],'').trim();
+    }
+
+    var parts=line.split(/\t+|  +/).filter(function(s){return s.trim()});
+    if(parts.length===0)return;
+
+    var time='',content='',route='',mode='',duration='';
+
+    if(parts.length>=5){
+      time=parts[0].trim();content=parts[1].trim();route=parts[2].trim();mode=parts[3].trim();duration=parts[4].trim();
+    } else if(parts.length>=4){
+      time=parts[0].trim();content=parts[1].trim();route=parts[2].trim();mode=parts[3].trim();
+    } else if(parts.length>=3){
+      time=parts[0].trim();content=parts[1].trim();
+      var extra=parts[2].trim();
+      if(/高铁|飞机|打车|步行|公交|自驾/.test(extra)){mode=extra}else{route=extra}
+    } else if(parts.length>=2){
+      time=parts[0].trim();content=parts[1].trim();
+    } else {
+      content=line;
+    }
+
+    time=time.replace(/：/g,':').replace(/\s+/g,'');
+
+    if(mode||/→|--|至|去|前往|办理入住/.test(route)||/高铁|飞机|打车|步行|公交|G\d{2,4}|D\d{2,4}|CA\d{2,4}/.test(content)){
+      if(!mode){
+        if(/高铁|G\d{2,4}|D\d{2,4}/.test(content))mode='高铁';
+        else if(/飞机|航班|CA\d|MU\d/.test(content))mode='飞机';
+        else if(/打车/.test(content))mode='打车';
+        else if(/步行/.test(content))mode='步行';
+        else mode='其他';
+      }
+      var from='',to='';
+      if(route){
+        var rm=route.split(/→|→|--|—|至/);
+        if(rm.length>=2){from=rm[0].trim();to=rm[1].trim()}
+      }
+      if(from&&!D.loc.find(function(l){return l.name===from}))D.loc.push({id:gid(),name:from,addr:'',note:''});
+      if(to&&!D.loc.find(function(l){return l.name===to}))D.loc.push({id:gid(),name:to,addr:'',note:''});
+
+      D.days[curDay].items.push({id:gid(),type:'transport',time:time,from:from,to:to,mode:mode,duration:duration,note:''});
+    } else {
+      var cat='work';
+      if(/午餐|晚餐|早餐|吃饭|用餐/.test(content))cat='meal';
+      else if(/入住|酒店|办理入住/.test(content))cat='hotel';
+      var locName='';
+      D.loc.forEach(function(l){if(content.indexOf(l.name)>=0)locName=l.name});
+
+      D.days[curDay].items.push({id:gid(),type:'item',time:time,timePoint:'',content:content,loc:locName,cat:cat,note:''});
+    }
+    added++;
+  });
+
+  if(added){toast('✓ '+t('added')+' '+added);alog('System','Parsed '+added+' items')}
+  hidePaste();rLoc();rSch();sv();
+}
+
+// ===== Locations =====
+function toggleLocs(){var b=document.getElementById('locBody');var a=document.getElementById('locArrow');b.classList.toggle('show');a.textContent=b.classList.contains('show')?'▾':'▸'}
+function addLoc(){var n=document.getElementById('locName').value.trim();if(!n){toast(t('name_required'));return}if(D.loc.find(function(l){return l.name===n})){toast(t('exists'));return}D.loc.push({id:gid(),name:n,addr:document.getElementById('locAddr').value.trim(),note:''});document.getElementById('locName').value='';document.getElementById('locAddr').value='';rLoc();sv();toast('✓')}
+function rmLoc(id){D.loc=D.loc.filter(function(l){return l.id!==id});rLoc();sv()}
+function rLoc(){
+  var c=document.getElementById('locList');document.getElementById('locCnt').textContent=D.loc.length;
+  if(!D.loc.length){c.innerHTML='<p style="color:var(--t3);font-size:11px;padding:8px">'+t('no_locations')+'</p>';return}
+  var h='';D.loc.forEach(function(l){h+='<div class="loc-item"><span class="loc-dot"></span><span class="loc-name">'+l.name+'</span>'+(l.addr?'<span class="loc-addr">'+l.addr+'</span>':'')+'<button class="btn btn-gh btn-sm" onclick="rmLoc('+l.id+')">×</button></div>'});c.innerHTML=h;
+}
+function locOpts(sid){var s=document.getElementById(sid);if(!s)return;var h='<option value="">-</option>';D.loc.forEach(function(l){h+='<option value="'+l.name+'">'+l.name+'</option>'});s.innerHTML=h}
+
+// ===== Schedule =====
+function addDay(){var tt=prompt(t('day_title_prompt'),'Day '+(D.days.length+1));if(!tt)return;D.days.push({id:gid(),title:tt,items:[]});rSch();sv();toast('✓')}
+function rmDay(di){if(!confirm('Delete?'))return;D.days.splice(di,1);rSch();sv()}
+function rmSch(di,idx){D.days[di].items.splice(idx,1);rSch();sv();toast(t('removed'))}
+
+// ===== Edit Item =====
+function addItem(){
+  if(!D.days.length)D.days.push({id:gid(),title:'Day 1',items:[]});
+  editState={type:'',di:-1,idx:-1};
+  document.getElementById('itemMT').textContent=t('add_item');
+  document.getElementById('mTR').value='';document.getElementById('mTP').value='';document.getElementById('mCont').value='';document.getElementById('mNote').value='';
+  locOpts('mLoc');document.getElementById('mLoc').value='';document.getElementById('mType').value='work';
+  document.getElementById('itemModal').classList.add('on');
+}
+
+function editItem(di,idx){
+  var item=D.days[di].items[idx];if(!item||item.type!=='item')return;
+  editState={type:'item',di:di,idx:idx};
+  document.getElementById('itemMT').textContent=t('edit_item');
+  document.getElementById('mTR').value=item.time||'';
+  document.getElementById('mTP').value=item.timePoint||'';
+  document.getElementById('mCont').value=item.content||'';
+  document.getElementById('mNote').value=item.note||'';
+  locOpts('mLoc');document.getElementById('mLoc').value=item.loc||'';
+  document.getElementById('mType').value=item.cat||'work';
+  document.getElementById('itemModal').classList.add('on');
+}
+
+function closeItem(){document.getElementById('itemModal').classList.remove('on');editState={type:'',di:-1,idx:-1}}
+function saveItem(){
+  var cont=document.getElementById('mCont').value.trim();if(!cont){toast(t('content_required'));return}
+
+  if(editState.type==='item'&&editState.di>=0){
+    // Editing existing item
+    var item=D.days[editState.di].items[editState.idx];
+    item.time=document.getElementById('mTR').value.trim();
+    item.timePoint=document.getElementById('mTP').value.trim();
+    item.content=cont;
+    item.loc=document.getElementById('mLoc').value;
+    item.cat=document.getElementById('mType').value;
+    item.note=document.getElementById('mNote').value.trim();
+    closeItem();rSch();sv();alog('User','Edited: '+cont);toast('✓');
+  } else {
+    // Adding new item
+    var obj={id:gid(),type:'item',time:document.getElementById('mTR').value.trim(),timePoint:document.getElementById('mTP').value.trim(),content:cont,loc:document.getElementById('mLoc').value,cat:document.getElementById('mType').value,note:document.getElementById('mNote').value.trim()};
+    var di=0;if(D.days.length>1){var s='';D.days.forEach(function(d,i){s+=(i+1)+': '+d.title+'\n'});var ch=prompt(t('add_to_day')+s,'1');di=parseInt(ch)-1;if(isNaN(di)||di<0||di>=D.days.length)di=0}
+    D.days[di].items.push(obj);closeItem();rSch();sv();alog('User','Added: '+cont);toast('✓');
+  }
+}
+
+// ===== Edit Transit =====
+function addTrans(){
+  if(!D.days.length)D.days.push({id:gid(),title:'Day 1',items:[]});
+  editState={type:'',di:-1,idx:-1};
+  document.getElementById('transMT').textContent=t('add_transit');
+  document.getElementById('tTR').value='';locOpts('tFrom');locOpts('tTo');
+  document.getElementById('tFrom').value='';document.getElementById('tTo').value='';
+  document.getElementById('tMode').value='高铁';document.getElementById('tDur').value='';document.getElementById('tNote').value='';
+  document.getElementById('transModal').classList.add('on');
+}
+
+function editTrans(di,idx){
+  var item=D.days[di].items[idx];if(!item||item.type!=='transport')return;
+  editState={type:'transport',di:di,idx:idx};
+  document.getElementById('transMT').textContent=t('edit_transit');
+  document.getElementById('tTR').value=item.time||'';
+  locOpts('tFrom');locOpts('tTo');
+  document.getElementById('tFrom').value=item.from||'';
+  document.getElementById('tTo').value=item.to||'';
+  document.getElementById('tMode').value=item.mode||'高铁';
+  document.getElementById('tDur').value=item.duration||'';
+  document.getElementById('tNote').value=item.note||'';
+  document.getElementById('transModal').classList.add('on');
+}
+
+function closeTrans(){document.getElementById('transModal').classList.remove('on');editState={type:'',di:-1,idx:-1}}
+function saveTrans(){
+  if(editState.type==='transport'&&editState.di>=0){
+    // Editing existing transit
+    var item=D.days[editState.di].items[editState.idx];
+    item.time=document.getElementById('tTR').value.trim();
+    item.from=document.getElementById('tFrom').value;
+    item.to=document.getElementById('tTo').value;
+    item.mode=document.getElementById('tMode').value;
+    item.duration=document.getElementById('tDur').value.trim();
+    item.note=document.getElementById('tNote').value.trim();
+    closeTrans();rSch();sv();alog('User','Edited transit');toast('✓');
+  } else {
+    // Adding new transit
+    var obj={id:gid(),type:'transport',time:document.getElementById('tTR').value.trim(),from:document.getElementById('tFrom').value,to:document.getElementById('tTo').value,mode:document.getElementById('tMode').value,duration:document.getElementById('tDur').value.trim(),note:document.getElementById('tNote').value.trim()};
+    var di=0;if(D.days.length>1){var s='';D.days.forEach(function(d,i){s+=(i+1)+': '+d.title+'\n'});var ch=prompt(t('add_to_day')+s,'1');di=parseInt(ch)-1;if(isNaN(di)||di<0||di>=D.days.length)di=0}
+    D.days[di].items.push(obj);closeTrans();rSch();sv();alog('User','Transit: '+(obj.from||'')+'→'+(obj.to||''));toast('✓');
+  }
+}
+
+// ===== Edit Expense =====
+function editExp(id){
+  var idx=D.exp.findIndex(function(e){return e.id===id});if(idx<0)return;
+  expEditIdx=idx;
+  var e=D.exp[idx];
+  document.getElementById('eCont').value=e.name;
+  document.getElementById('eAmt').value=e.amount;
+  document.getElementById('eCat').value=e.cat;
+  document.getElementById('expModal').classList.add('on');
+}
+function closeExpM(){document.getElementById('expModal').classList.remove('on');expEditIdx=-1}
+function saveExpM(){
+  if(expEditIdx<0)return;
+  var e=D.exp[expEditIdx];
+  e.name=document.getElementById('eCont').value.trim()||e.name;
+  e.amount=parseFloat(document.getElementById('eAmt').value)||0;
+  e.cat=document.getElementById('eCat').value;
+  closeExpM();rExp();sv();toast('✓');
+}
+
+function rSch(){
+  var c=document.getElementById('schContent');if(!c)return;
+  if(!D.days.length){c.innerHTML='<p style="color:var(--t3);text-align:center;padding:30px">'+t('no_schedule')+'</p>';return}
+  var badgeMap={work:'badge_work',meal:'badge_meal',hotel:'badge_hotel',other:'badge_other'};
+  var catB={work:'b-work',meal:'b-meal',hotel:'b-hotel',other:'b-other'};
+  var h='';D.days.forEach(function(day,di){
+    h+='<div class="day-block"><div class="day-head"><span class="day-title">'+day.title+'</span><span style="font-size:11px;color:var(--t3)">'+day.items.length+'</span><button class="btn btn-gh btn-sm" onclick="rmDay('+di+')">×</button></div>';
+    if(!day.items.length){h+='<p style="color:var(--t3);font-size:11px;padding:6px">—</p>'}
+    day.items.forEach(function(item,idx){
+      if(item.type==='transport'){
+        h+='<div class="sch-row" onclick="editTrans('+di+','+idx+')"><span class="sch-time">'+(item.time||'')+'</span><div class="sch-body"><div class="sch-name" style="color:var(--orn)">'+item.mode+(item.note?' · '+item.note:'')+'</div><div class="sch-route">'+(item.from||'?')+' → '+(item.to||'?')+(item.duration?' · '+item.duration:'')+'</div></div><div class="sch-acts"><span class="badge b-trans">'+t('badge_transport')+'</span><button class="btn btn-gh btn-sm" onclick="event.stopPropagation();rmSch('+di+','+idx+')">×</button></div></div>';
+      } else {
+        var time=item.time||(item.timePoint||'');
+        var locObj=D.loc.find(function(l){return l.name===item.loc});
+        h+='<div class="sch-row" onclick="editItem('+di+','+idx+')"><span class="sch-time">'+time+'</span><div class="sch-body"><div class="sch-name">'+item.content+'</div>'+(item.loc?'<div class="sch-detail">'+item.loc+(locObj&&locObj.addr?' · '+locObj.addr:'')+'</div>':'')+(item.note?'<div class="sch-detail" style="color:var(--ac)">'+item.note+'</div>':'')+'</div><div class="sch-acts"><span class="badge '+(catB[item.cat]||'b-other')+'">'+t(badgeMap[item.cat]||'badge_other')+'</span><button class="btn btn-gh btn-sm" onclick="event.stopPropagation();rmSch('+di+','+idx+')">×</button></div></div>';
+      }
+    });h+='</div>';
+  });c.innerHTML=h;
+}
+
+// ===== Report =====
+function genRpt(){
+  var showD=document.getElementById('rptDetail').checked;
+  var h='<table><tr><th>'+t('rpt_date')+'</th><th>'+t('rpt_time')+'</th><th>'+t('rpt_content')+'</th><th>'+t('rpt_route')+'</th><th>'+t('rpt_mode')+'</th><th>'+t('rpt_duration')+'</th></tr>';
+  D.days.forEach(function(day){
+    day.items.forEach(function(item){
+      h+='<tr><td>'+day.title+'</td>';
+      if(item.type==='transport'){
+        h+='<td>'+(item.time||'')+'</td><td>'+(item.mode||'')+(item.note?' · '+item.note:'')+'</td><td>'+(item.from||'')+' → '+(item.to||'')+'</td><td>'+item.mode+'</td><td>'+(item.duration||'')+'</td>';
+      } else {
+        var time=item.time||(item.timePoint||'');var locObj=D.loc.find(function(l){return l.name===item.loc});
+        h+='<td>'+time+'</td><td>'+item.content+'</td><td>'+(item.loc||'-')+(showD&&locObj&&locObj.addr?'<br><span style="color:var(--t3);font-size:10px">'+locObj.addr+'</span>':'')+'</td><td>-</td><td>-</td>';
+      }
+      h+='</tr>';
+    });
+  });
+  h+='</table>';
+  document.getElementById('rptOut').innerHTML=h;
+  document.getElementById('rptModal').classList.add('on');
+}
+function dlRptTxt(){genRpt();var txt=document.getElementById('rptOut').innerText;var b=new Blob([txt],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='itinerary.txt';a.click()}
+function dlRptHTML(){genRpt();var html=document.getElementById('rptOut').innerHTML;var full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Itinerary</title><style>body{font-family:-apple-system,sans-serif;max-width:700px;margin:20px auto;padding:0 14px;font-size:12px}table{width:100%;border-collapse:collapse}td,th{padding:4px 8px;border:1px solid #e5e5e5;font-size:11px}th{background:#eff6ff;color:#2563eb;font-size:10px}</style></head><body>'+html+'</body></html>';var b=new Blob([full],{type:'text/html;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='itinerary.html';a.click()}
+
+// ===== Collab =====
+function addMbr(){var n=document.getElementById('mbrName').value.trim();if(!n)return;var r=document.getElementById('mbrRole').value;var cols={'交通':'var(--orn)','住宿':'var(--pur)','会议':'var(--ac)','费用':'var(--grn)'};D.mbr.push({id:gid(),name:n,role:r,color:cols[r]||'var(--t3)'});document.getElementById('mbrName').value='';rMbr();sv();alog(n,'Joined as '+r);toast('✓')}
+function rmMbr(id){D.mbr=D.mbr.filter(function(m){return m.id!==id});rMbr();sv()}
+function rMbr(){var c=document.getElementById('mbrList');if(!D.mbr.length){c.innerHTML='<p style="color:var(--t3);font-size:11px;padding:6px">'+t('no_members')+'</p>';return}var h='';D.mbr.forEach(function(m){h+='<div class="mbr-row"><span class="mbr-av" style="background:'+m.color+'">'+m.name[0]+'</span><span style="flex:1">'+m.name+'</span><span class="badge" style="background:var(--sf);color:var(--t2)">'+m.role+'</span><button class="btn btn-gh btn-sm" onclick="rmMbr('+m.id+')">×</button></div>'});c.innerHTML=h}
+function rLogs(){var c=document.getElementById('logList');if(!D.logs.length){c.innerHTML='<p style="color:var(--t3);font-size:11px;padding:6px">'+t('no_activity')+'</p>';return}var h='';D.logs.slice(0,15).forEach(function(l){h+='<div class="log-item"><b>'+l.w+'</b> '+l.a+' <span style="float:right">'+l.t+'</span></div>'});c.innerHTML=h}
+function expCode(){try{document.getElementById('codeDisp').textContent=btoa(unescape(encodeURIComponent(JSON.stringify(D))));document.getElementById('codeOut').style.display='block';toast('✓')}catch(e){toast(t('failed'))}}
+function copyCode(){var el=document.getElementById('codeDisp');var r=document.createRange();r.selectNode(el);window.getSelection().removeAllRanges();window.getSelection().addRange(r);document.execCommand('copy');toast(t('copied'))}
+function impCode(){document.getElementById('importModal').classList.add('on')}
+function doImp(){var code=document.getElementById('impInput').value.trim();if(!code)return;try{var data=JSON.parse(decodeURIComponent(escape(atob(code))));D=data;if(!D.loc)D.loc=[];if(!D.days)D.days=[];if(!D.mbr)D.mbr=[];if(!D.logs)D.logs=[];if(!D.exp)D.exp=[];if(!D.nid)D.nid=100;rLoc();rSch();rMbr();rLogs();rExp();sv();document.getElementById('importModal').classList.remove('on');alog('System','Imported');toast('✓ '+t('added'))}catch(e){toast(t('invalid_code'))}}
+
+// ===== Expense =====
+var CC={transport:'var(--orn)',hotel:'var(--pur)',meal:'var(--grn)',other:'var(--t3)'};
+var catKeyMap={transport:'cat_transport',hotel:'cat_hotel',meal:'cat_meal',other:'cat_other'};
+function addExp(){var n=document.getElementById('expN').value.trim();if(!n)return;var a=parseFloat(document.getElementById('expA').value)||0;D.exp.push({id:gid(),name:n,amount:a,cat:document.getElementById('expC').value});document.getElementById('expN').value='';document.getElementById('expA').value='';rExp();sv();toast('✓')}
+function rmExp(id){D.exp=D.exp.filter(function(e){return e.id!==id});rExp();sv()}
+function rExp(){
+  var hide=document.getElementById('hideAmt').checked;
+  var c=document.getElementById('expList'),s=document.getElementById('catSum'),tt=document.getElementById('expTotal');
+  if(!D.exp.length){c.innerHTML='<p style="color:var(--t3);text-align:center;padding:24px">'+t('no_expenses')+'</p>';s.innerHTML='';tt.innerHTML='';return}
+  var ct={transport:0,hotel:0,meal:0,other:0};D.exp.forEach(function(e){ct[e.cat]=(ct[e.cat]||0)+e.amount});
+  var sh='';for(var k in ct){if(ct[k]>0)sh+='<div class="cat-s"><span style="width:6px;height:6px;border-radius:2px;background:'+CC[k]+';display:inline-block"></span>'+t(catKeyMap[k])+' <span class="amt">'+(hide?t('hide'):'¥'+ct[k].toFixed(0))+'</span></div>'}s.innerHTML=sh;
+  var h='';D.exp.forEach(function(e){h+='<div class="exp-row" onclick="editExp('+e.id+')"><span class="exp-dot" style="background:'+CC[e.cat]+'"></span><span class="exp-name">'+e.name+'</span><span class="exp-amt'+(hide?' hid':'')+'">'+(hide?t('hide'):'¥'+e.amount.toFixed(0))+'</span><button class="btn btn-gh btn-sm" onclick="event.stopPropagation();rmExp('+e.id+')">×</button></div>'});c.innerHTML=h;
+  var total=D.exp.reduce(function(s,e){return s+e.amount},0);tt.innerHTML='<div class="exp-total">'+t('total')+': '+(hide?t('hide'):'¥'+total.toFixed(0))+'</div>';
+}
+function expRpt(){var hide=document.getElementById('hideAmt').checked;var ct={transport:0,hotel:0,meal:0,other:0};D.exp.forEach(function(e){ct[e.cat]=(ct[e.cat]||0)+e.amount});var total=D.exp.reduce(function(s,e){return s+e.amount},0);var r='EXPENSE REPORT\n'+'='.repeat(25)+'\n\n';for(var k in ct){if(ct[k]>0)r+=t(catKeyMap[k])+': '+(hide?t('hide'):'¥'+ct[k].toFixed(0))+'\n'}r+='\n'+t('total')+': '+(hide?t('hide'):'¥'+total.toFixed(0))+'\n\n---\n';D.exp.forEach(function(e){r+=(hide?t('hide'):'¥'+e.amount.toFixed(0))+' ['+t(catKeyMap[e.cat])+'] '+e.name+'\n'});var b=new Blob([r],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='expense_report.txt';a.click();toast('✓')}
+
+function saveAll(){sv();toast('✓ '+t('saved'))}
+function loadAll(){try{var s=localStorage.getItem('btrip3');if(s){D=JSON.parse(s);if(!D.loc)D.loc=[];if(!D.days)D.days=[];if(!D.mbr)D.mbr=[];if(!D.logs)D.logs=[];if(!D.exp)D.exp=[];if(!D.nid)D.nid=100;rLoc();rSch();rMbr();rLogs();rExp();toast('✓ '+t('loaded'))}else toast(t('no_data'))}catch(e){toast(t('load_fail'))}}
+
+window.addEventListener('load',function(){
+  try{var s=localStorage.getItem('btrip3');if(s){var p=JSON.parse(s);if(!p.loc)p.loc=[];if(!p.days)p.days=[];if(!p.mbr)p.mbr=[];if(!p.logs)p.logs=[];if(!p.exp)p.exp=[];if(!p.nid)p.nid=100;D=p}}catch(e){}
+  rLoc();rSch();rMbr();rLogs();rExp();
+  applyLang();
+});
+</script>
+</body>
+</html>
